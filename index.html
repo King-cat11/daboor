@@ -131,52 +131,17 @@ function recalc(){
 }
 function buildMessage(code){
  const total=recalc(), g=id=>document.getElementById(id).value.trim();
- const divider="━━━━━━━━━━━━━━━━━━";
- let msg=`🐝 *الدبور | سيدي سالم*
-_${"طلبك علينا.. وهنوصّله لحد عندك"}_
-${divider}
-
-🧾 *تفاصيل الطلب*
-🔖 *رقم الطلب:* \`${code}\`
-
-👤 *بيانات العميل*
-• *الاسم:* ${g("customer")}
-• *رقم التواصل:* ${g("phone")}
-📍 *عنوان التوصيل:*
-${g("address")}
-
-${divider}
-🛍️ *تفاصيل المشتريات*
-`;
+ let msg=`👤 اسم العميل:${g("customer")}\n📞 رقم التواصل:${g("phone")}\n📍 العنوان:${g("address")}\n🛒 الطلب:\n`;
  [...placesEl.children].forEach((p,i)=>{
-  const catSel=p.querySelector(".category").value;
-  const cat=(catSel==="آخر"&&p.querySelector(".other-type").value.trim())||catSel;
-  const shop=p.querySelector(".shop").value.trim();
-  msg+=`\n🏪 *المكان ${i+1}: ${cat}${shop?" — "+shop:""}*\n`;
-  p.querySelectorAll(".item-row").forEach((r,j)=>{
-   const item=r.querySelector(".item-name").value.trim();
-   const qty=r.querySelector(".item-qty").value.trim();
-   const price=r.querySelector(".item-price").value.trim();
-   if(item){
-    const q=Math.max(0,Number(qty)||0);
-    const unit=Math.max(0,Number(price)||0);
-    const lineTotal=(qty&&price)?money(q*unit):"غير محدد";
-    msg+=`  ${j+1}. ${item}\n     ▫️ الكمية: ${qty||"غير محددة"} | سعر الوحدة: ${price?money(unit):"غير محدد"}\n     ▫️ إجمالي الصنف: ${lineTotal}\n`;
-   }
+  const catSel=p.querySelector(".category").value, cat=(catSel==="آخر"&&p.querySelector(".other-type").value.trim())||catSel, shop=p.querySelector(".shop").value.trim();
+  const lines=[];
+  p.querySelectorAll(".item-row").forEach(r=>{
+   const item=r.querySelector(".item-name").value.trim(),qty=r.querySelector(".item-qty").value.trim(),price=r.querySelector(".item-price").value.trim();
+   if(item)lines.push(`▪️ ${item}${qty?"\n🔢 الكمية:"+qty:""}${price?"\n💵 السعر:"+money(price):""}`);
   });
+  msg+=`🏪 ${i+1}) ${cat}${shop?" - "+shop:""}\n${lines.join("\n")}\n`;
  });
- msg+=`\n${divider}
-💰 *ملخص الحساب*
-• قيمة المشتريات: ${money(total.items)}
-• رسوم التوصيل: ${money(total.delivery)}
-━━━━━━━━━━━━━━━━━━
-💛 *الإجمالي التقديري: ${money(total.total)}*
-
-_ملحوظة: أسعار المشتريات تقديرية وتُراجع عند الشراء، وقد يتغير الإجمالي حسب السعر الفعلي وتوفر الأصناف._
-
-${divider}
-📞 *الدبور — سيدي سالم*
-_سرعة في التوصيل • أمان في كل طلب_`;
+ msg+=`💰 اجمالي السعر:${money(total.total)}`;
  return msg;
 }
 function submitOrder(e){
